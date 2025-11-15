@@ -70,6 +70,7 @@ model merchants {
   updated_at      DateTime @updatedAt
   latitude        Float?
   longitude       Float?
+  google_map_url   String?
 
   // Relations
   user         users             @relation(fields: [user_id], references: [id])

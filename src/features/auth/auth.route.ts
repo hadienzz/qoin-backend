@@ -11,9 +11,10 @@ import { verifyToken } from "../../middleware/verifyToken";
 
 const router = Router();
 
+router.get("/user", verifyToken, getUser);
+
 router.post("/signup", validate(signUpSchema, "body"), createAccount);
 router.post("/signin", validate(signInSchema, "body"), loginAccount);
 router.post("/logout", verifyToken, logoutAccount);
-router.get("/user", verifyToken, getUser);
 
 export default router;

@@ -41,6 +41,14 @@ export const getAllMerchantService = async () => {
   return merchants;
 };
 
+export const getMerchantByTypeService = async (type: string) => {
+  const merchants = await prisma.merchants.findMany({
+    where: { type },
+  });
+
+  return merchants;
+};
+
 export const getMerchantByIdService = async (merchant_id: string) => {
   const merchant = await prisma.merchants.findUnique({
     where: {
@@ -86,4 +94,22 @@ export const getUserMerchantService = async (user_id: string) => {
     },
   });
   return merchant;
+};
+
+export const getMerchantDisplayService = async () => {
+  const merchants = await prisma.merchants.findMany({
+    take: 4,
+    select: {
+      id: true,
+      name: true,
+      profilePhotoUrl: true,
+      stocks: {
+        select: {
+          price: true,
+        },
+      },
+    },
+  });
+
+  return merchants;
 };

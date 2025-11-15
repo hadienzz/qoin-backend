@@ -6,6 +6,8 @@ import {
   addMerchantRatingService,
   getAllMerchantService,
   getUserMerchantService,
+  getMerchantDisplayService,
+  getMerchantByTypeService,
 } from "./merchant.service";
 import { AuthRequest } from "../../middleware/verifyToken";
 import z from "zod";
@@ -20,7 +22,7 @@ export const addMerchant = async (
   try {
     const user_id = req.user?.user_id as string;
 
-    const { name, type, location, description, latitude, longitude } =
+    const { name, type, location, description, latitude, longitude, google_maps_url } =
       req.body as z.infer<typeof addMerchantSchema>;
 
     const files = req.files as {
@@ -61,7 +63,7 @@ export const addMerchant = async (
     const merchant = await addMerchantService({
       user_id,
       name,
-      type,
+      type: type.toLowerCase() === "workshop_jasa" ? "jasa" : type.toLowerCase(),
       location,
       description,
       profile_photo: profileUrl,
@@ -102,6 +104,28 @@ export const getAllMerchant = async (
   } catch (err) {
     console.log("Error:", err);
     return next(err); // <= tambahkan return agar request berhenti
+  }
+};
+
+export const getMerchantByType = async (
+  req: AuthRequest,
+  res: Response<APIResponse>,
+  next: NextFunction
+) => {
+  try {
+    const { type } = req.params;
+    const normalizedType = type.toLowerCase() === "workshop_jasa" ? "jasa" : type.toLowerCase();
+
+    const merchants = await getMerchantByTypeService(normalizedType);
+
+    return res.status(200).json({
+      message: "Merchant fetched successfully",
+      status: "success",
+      data: merchants,
+    });
+  } catch (err) {
+    console.error("[merchant.getByType] error:", err);
+    return next(err);
   }
 };
 
@@ -168,6 +192,24 @@ export const getUserMerchant = async (
       status: "success",
       message: "User merchant fetched successfully",
       data: merchant,
+    });
+  } catch (err) {
+    console.log(err);
+    return next(err);
+  }
+};
+
+export const getDisplayMerchant = async (
+  req: AuthRequest,
+  res: Response<APIResponse>,
+  next: NextFunction
+) => {
+  try {
+    const display_merchant = await getMerchantDisplayService();
+    return res.status(200).json({
+      status: "success",
+      message: "Display merchant fetched successfully",
+      data: display_merchant,
     });
   } catch (err) {
     console.log(err);

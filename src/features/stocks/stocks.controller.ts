@@ -18,10 +18,10 @@ export const addStocks = async (
   try {
     const { merchant_id } = req.params;
     const user_id = req.user?.user_id as string;
-    const { name, quantity, price } = req.body as z.infer<
+    const { name, quantity, price, description } = req.body as z.infer<
       typeof addStocksSchema
     >;
-    console.log(name, quantity, price);
+
     const files =
       (req.files as {
         [field: string]: Express.Multer.File[];
@@ -43,6 +43,7 @@ export const addStocks = async (
       price,
       photoUrl,
       merchant_id,
+      description,
       user_id
     );
 
@@ -52,7 +53,7 @@ export const addStocks = async (
       data: stocks,
     });
   } catch (err) {
-    console.error(err)
+    console.error(err);
     next(err);
   }
 };

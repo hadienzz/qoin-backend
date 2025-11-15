@@ -6,6 +6,7 @@ export const addStocksService = async (
   price: number,
   photo_url: string,
   merchant_id: string,
+  description: string,
   user_id: string
 ) => {
   const stocks = await prisma.stocks.create({
@@ -16,6 +17,7 @@ export const addStocksService = async (
       merchant_id,
       user_id,
       price: Number(price),
+      description,
     },
   });
 
