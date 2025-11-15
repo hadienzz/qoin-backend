@@ -31,7 +31,7 @@ router.post(
 
 router.get("/user", verifyToken, getUserMerchant);
 
-router.get("/id/:merchant_id", getMerchantById);
+router.get("/:merchant_id", getMerchantById);
 
 router.post(
   "/rating/:merchant_id",
