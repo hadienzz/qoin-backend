@@ -8,7 +8,8 @@ export const addMerchantSchema = z.object({
   description: z.string().min(1).max(500),
   latitude: z.string().optional(), // will be parsed to float
   longitude: z.string().optional(),
-  google_maps_url: z.string().url().optional(),
+  google_map_url: z.string().url().optional(),
+  iframe_map_url: z.string().optional(),
 });
 
 export const addMerchantRatingSchema = z.object({

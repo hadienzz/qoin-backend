@@ -22,7 +22,7 @@ export const addMerchant = async (
   try {
     const user_id = req.user?.user_id as string;
 
-    const { name, type, location, description, latitude, longitude, google_maps_url } =
+    const { name, type, location, description, latitude, longitude, google_map_url, iframe_map_url } =
       req.body as z.infer<typeof addMerchantSchema>;
 
     const files = req.files as {
@@ -74,6 +74,8 @@ export const addMerchant = async (
       profilePhotoUrl: profileUrl,
       bannerImageUrl: bannerUrl,
       galleryImages: galleryUrls,
+      iframe_map_url,
+      google_map_url
     });
 
     return res.status(201).json({

@@ -71,6 +71,7 @@ model merchants {
   latitude        Float?
   longitude       Float?
   google_map_url   String?
+  iframe_map_url  String?
 
   // Relations
   user         users             @relation(fields: [user_id], references: [id])

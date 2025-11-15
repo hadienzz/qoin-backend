@@ -14,6 +14,8 @@ export const addMerchantService = async (payload: {
   profilePhotoUrl?: string;
   bannerImageUrl?: string;
   galleryImages?: string[];
+  iframe_map_url?: string;
+  google_map_url?: string;
 }) => {
   const newMerchant = await prisma.merchants.create({
     data: {
@@ -30,6 +32,8 @@ export const addMerchantService = async (payload: {
       profilePhotoUrl: payload.profilePhotoUrl || null,
       bannerImageUrl: payload.bannerImageUrl || null,
       galleryImages: payload.galleryImages ?? [],
+      iframe_map_url: payload.iframe_map_url ?? null,
+      google_map_url: payload.google_map_url ?? null,
     },
   });
   console.log("New merchant added:", newMerchant);
@@ -37,13 +41,20 @@ export const addMerchantService = async (payload: {
 };
 
 export const getAllMerchantService = async () => {
-  const merchants = await prisma.merchants.findMany();
+  const merchants = await prisma.merchants.findMany({
+    include: {
+      stocks: true,
+    },
+  });
   return merchants;
 };
 
 export const getMerchantByTypeService = async (type: string) => {
   const merchants = await prisma.merchants.findMany({
     where: { type },
+    include: {
+      stocks: true,
+    },
   });
 
   return merchants;
