@@ -13,7 +13,11 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(
   cors({
-    origin: ["http://localhost:3000", "https://qoin-frontend.vercel.app"],
+    origin: [
+      "http://localhost:3000",
+      "https://qoin-frontend.vercel.app",
+      "https://qoin-frontend-main.vercel.app",
+    ],
     credentials: true,
   })
 );
