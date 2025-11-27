@@ -13,7 +13,7 @@ const setAuthToken = (userId: string, res: Response) => {
   res.cookie("token", token, {
     httpOnly: true,
     secure: isProd, // hanya secure di production
-    sameSite: "lax", // untuk allow cross-site (frontend-backend domain berbeda)
+    sameSite: "none", // untuk allow cross-site (frontend-backend domain berbeda)
     path: "/",
   });
 };
