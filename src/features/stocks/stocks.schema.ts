@@ -11,5 +11,13 @@ export const addStocksSchema = z.object({
 });
 
 export const updateStocksSchema = z.object({
-  quantity: z.coerce.number().min(1, "Quantity must be at least 1"),
+  name: z.string().min(1, "Name is required").optional(),
+  quantity: z.coerce.number().min(1, "Quantity must be at least 1").optional(),
+  price: z.coerce.number().min(1, "Price is required").optional(),
+  description: z.string().min(1, "Description is required").optional(),
+  is_displayed: z.boolean().optional(),
+});
+
+export const deleteStocksSchema = z.object({
+  stock_id: z.string().min(1, "Stock id is required"),
 });

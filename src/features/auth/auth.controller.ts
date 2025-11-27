@@ -75,10 +75,14 @@ export const logoutAccount = async (
   next: NextFunction
 ) => {
   try {
+    const isProd = process.env.NODE_ENV === "production";
+
+    // clear cookie harus pakai opsi yang sama dengan saat setAuthToken
     res.clearCookie("token", {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      secure: isProd,
+      sameSite: "none",
+      path: "/",
     });
 
     return res.status(200).json({

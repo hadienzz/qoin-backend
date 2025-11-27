@@ -124,3 +124,64 @@ export const getMerchantDisplayService = async () => {
 
   return merchants;
 };
+
+export const getMerchantFollowStatusService = async (
+  authenticatedUserId: string,
+  merchantId: string
+) => {
+  const followedMerchant = await prisma.merchant_followers.findFirst({
+    where: {
+      user_id: authenticatedUserId,
+      merchant_id: merchantId,
+    },
+  });
+
+  return followedMerchant;
+};
+
+export const followMerchantService = async (
+  authenticatedUserId: string,
+  merchantId: string
+) => {
+  const merchantFollowed = await prisma.merchant_followers.create({
+    data: {
+      user_id: authenticatedUserId,
+      merchant_id: merchantId,
+    },
+  });
+
+  return merchantFollowed;
+};
+
+export const unfollowedMerchantService = async (
+  authenticatedUserId: string,
+  merchantId: string
+) => {
+  const merchantUnfollowed = await prisma.merchant_followers.deleteMany({
+    where: {
+      user_id: authenticatedUserId,
+      merchant_id: merchantId,
+    },
+  });
+
+  return merchantUnfollowed;
+};
+
+export const getLikedMerchantService = async (authenticatedUserId: string) => {
+  const followed_merchants = await prisma.merchant_followers.findMany({
+    where: {
+      user_id: authenticatedUserId,
+    },
+    select: {
+      merchant: {
+        select: {
+          id: true,
+          name: true,
+          profilePhotoUrl: true,
+        },
+      },
+    },
+  });
+
+  return followed_merchants;
+};

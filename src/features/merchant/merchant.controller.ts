@@ -8,6 +8,10 @@ import {
   getUserMerchantService,
   getMerchantDisplayService,
   getMerchantByTypeService,
+  getMerchantFollowStatusService,
+  followMerchantService,
+  unfollowedMerchantService,
+  getLikedMerchantService,
 } from "./merchant.service";
 import { AuthRequest } from "../../middleware/verifyToken";
 import z from "zod";
@@ -22,8 +26,16 @@ export const addMerchant = async (
   try {
     const user_id = req.user?.user_id as string;
 
-    const { name, type, location, description, latitude, longitude, google_map_url, iframe_map_url } =
-      req.body as z.infer<typeof addMerchantSchema>;
+    const {
+      name,
+      type,
+      location,
+      description,
+      latitude,
+      longitude,
+      google_map_url,
+      iframe_map_url,
+    } = req.body as z.infer<typeof addMerchantSchema>;
 
     const files = req.files as {
       [field: string]: Express.Multer.File[];
@@ -63,7 +75,8 @@ export const addMerchant = async (
     const merchant = await addMerchantService({
       user_id,
       name,
-      type: type.toLowerCase() === "workshop_jasa" ? "jasa" : type.toLowerCase(),
+      type:
+        type.toLowerCase() === "workshop_jasa" ? "jasa" : type.toLowerCase(),
       location,
       description,
       profile_photo: profileUrl,
@@ -75,7 +88,7 @@ export const addMerchant = async (
       bannerImageUrl: bannerUrl,
       galleryImages: galleryUrls,
       iframe_map_url,
-      google_map_url
+      google_map_url,
     });
 
     return res.status(201).json({
@@ -116,7 +129,8 @@ export const getMerchantByType = async (
 ) => {
   try {
     const { type } = req.params;
-    const normalizedType = type.toLowerCase() === "workshop_jasa" ? "jasa" : type.toLowerCase();
+    const normalizedType =
+      type.toLowerCase() === "workshop_jasa" ? "jasa" : type.toLowerCase();
 
     const merchants = await getMerchantByTypeService(normalizedType);
 
@@ -138,7 +152,6 @@ export const getMerchantById = async (
 ) => {
   try {
     const { merchant_id } = req.params;
-    console.log(merchant_id);
     const merchant = await getMerchantByIdService(merchant_id);
 
     // console.log(merchant);
@@ -216,5 +229,94 @@ export const getDisplayMerchant = async (
   } catch (err) {
     console.log(err);
     return next(err);
+  }
+};
+
+export const getMerchantFollowStatus = async (
+  req: AuthRequest,
+  res: Response<APIResponse>,
+  next: NextFunction
+) => {
+  try {
+    const { merchant_id } = req.params;
+    const { user_id } = req.user as { user_id: string };
+
+    const followed_merchant = await getMerchantFollowStatusService(
+      user_id,
+      merchant_id
+    );
+
+    const isFollowed = Boolean(followed_merchant);
+    return res.status(200).json({
+      status: "success",
+      message: `Merchant is merchant following status is ${isFollowed}`,
+      data: isFollowed,
+    });
+  } catch (err) {
+    console.log(err);
+    return next(err);
+  }
+};
+
+export const followMerchant = (
+  req: AuthRequest,
+  res: Response<APIResponse>,
+  next: NextFunction
+) => {
+  try {
+    const { id } = req.params;
+    const { user_id } = req.user as { user_id: string };
+
+    const followed_merchant = followMerchantService(user_id, id);
+
+    return res.status(201).json({
+      status: "success",
+      message: "Merchant followed successfully",
+      data: followed_merchant,
+    });
+  } catch (err) {
+    console.log(err);
+    return next(err);
+  }
+};
+
+export const unfollowMerchant = (
+  req: AuthRequest,
+  res: Response<APIResponse>,
+  next: NextFunction
+) => {
+  try {
+    const { id } = req.params;
+    const { user_id } = req.user as { user_id: string };
+
+    const unfollowed_merchant = unfollowedMerchantService(user_id, id);
+
+    return res.status(200).json({
+      status: "success",
+      message: "Merchant unfollowed successfully",
+    });
+  } catch (err) {
+    console.log(err);
+    next(err);
+  }
+};
+
+export const getLikedMerchant = async (
+  req: AuthRequest,
+  res: Response<APIResponse>,
+  next: NextFunction
+) => {
+  try {
+    const { user_id } = req.user as { user_id: string };
+    const liked_merchants = await getLikedMerchantService(user_id);
+
+    return res.status(200).json({
+      status: "success",
+      message: "Liked merchants fetched successfully",
+      data: liked_merchants,
+    });
+  } catch (err) {
+    console.log(err);
+    next(err);
   }
 };

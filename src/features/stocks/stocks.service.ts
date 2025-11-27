@@ -36,14 +36,28 @@ export const getStocksByMerchantIdService = async (merchant_id: string) => {
 
 export const updateStocksService = async (
   stock_id: string,
-  quantity: number
+  data: {
+    name?: string;
+    quantity?: number;
+    price?: number;
+    description?: string;
+    is_displayed?: boolean;
+  }
 ) => {
   const stocks = await prisma.stocks.update({
     where: {
       id: stock_id,
     },
-    data: {
-      quantity,
+    data,
+  });
+
+  return stocks;
+};
+
+export const deleteStocksService = async (stock_id: string) => {
+  const stocks = await prisma.stocks.delete({
+    where: {
+      id: stock_id,
     },
   });
 

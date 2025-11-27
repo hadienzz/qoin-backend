@@ -3,6 +3,7 @@ import { APIResponse } from "../../models/response";
 import {
   addStocksService,
   getStocksByMerchantIdService,
+  deleteStocksService,
   updateStocksService,
 } from "./stocks.service";
 import { AuthRequest } from "../../middleware/verifyToken";
@@ -79,15 +80,82 @@ export const updateStocks = async (
 ) => {
   try {
     const { stock_id } = req.params;
-    const { quantity } = req.body as z.infer<typeof updateStocksSchema>;
-    console.log("Updating stock:", stock_id, "with quantity:", quantity);
-    const stocks = await updateStocksService(stock_id, quantity);
+    const body = req.body as z.infer<typeof updateStocksSchema>;
+    const payload: {
+      name?: string;
+      quantity?: number;
+      price?: number;
+      description?: string;
+      is_displayed?: boolean;
+    } = {};
+
+    if (body.name !== undefined) payload.name = body.name;
+    if (body.quantity !== undefined) payload.quantity = body.quantity;
+    if (body.price !== undefined) payload.price = body.price;
+    if (body.description !== undefined) payload.description = body.description;
+    if (body.is_displayed !== undefined) payload.is_displayed = body.is_displayed;
+
+    const stocks = await updateStocksService(stock_id, payload);
 
     return res.status(200).json({
       message: "Stocks updated successfully",
       status: "success",
       data: stocks,
     });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const changeDisplayStocks = async (
+  req: AuthRequest,
+  res: Response<APIResponse>,
+  next: NextFunction
+) => {
+  try {
+    const { stock_id, is_displayed } = req.body as {
+      stock_id: string;
+      is_displayed: boolean;
+    };
+
+    const stocks = await updateStocksService(stock_id, { is_displayed });
+
+    return res.status(200).json({
+      message: "Stocks display status updated successfully",
+      status: "success",
+      data: stocks,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const deleteStocks = async (
+  req: AuthRequest,
+  res: Response<APIResponse>,
+  next: NextFunction
+) => {
+  try {
+    const { stock_id } = req.params;
+    const stocks = await deleteStocksService(stock_id);
+
+    return res.status(200).json({
+      message: "Stocks deleted successfully",
+      status: "success",
+      data: stocks,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const selledStock = (
+  req: AuthRequest,
+  res: Response<APIResponse>,
+  next: NextFunction
+) => {
+  try {
+    const { merchant_id } = req.params;
   } catch (err) {
     next(err);
   }

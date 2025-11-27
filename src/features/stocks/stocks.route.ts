@@ -3,6 +3,8 @@ import multer from "multer";
 import {
   addStocks,
   getStocksByMerchantId,
+  deleteStocks,
+  changeDisplayStocks,
   updateStocks,
 } from "./stocks.controller";
 import { verifyToken } from "../../middleware/verifyToken";
@@ -29,5 +31,11 @@ router.patch(
   validate(updateStocksSchema, "body"),
   updateStocks
 );
+
+router.delete("/:stock_id", verifyToken, deleteStocks);
+
+router.patch("/change-display", verifyToken, changeDisplayStocks);
+
+router.post('/selled-stock/:merchant_id', verifyToken, )
 
 export default router;

@@ -9,10 +9,11 @@ const setAuthToken = (userId: string, res: Response) => {
   );
 
   const isProd = process.env.NODE_ENV === "production";
+
   res.cookie("token", token, {
     httpOnly: true,
-    secure: true, // allow HTTP in local dev
-    sameSite: "none", // enable cross-site cookie on localhost
+    secure: isProd, // hanya secure di production
+    sameSite: "none", // untuk allow cross-site (frontend-backend domain berbeda)
     path: "/",
   });
 };

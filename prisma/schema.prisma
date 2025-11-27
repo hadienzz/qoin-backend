@@ -5,13 +5,14 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client-js"
+  provider   = "prisma-client-js"
+  engineType = "client"
+  // default output, biarkan Prisma taruh di node_modules/@prisma/client
+  // output   = "./generated/prisma"
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
 }
 
 enum roles {
@@ -21,21 +22,23 @@ enum roles {
 }
 
 model users {
-  id            String            @id @unique @default(uuid())
-  email         String            @unique
-  password      String
-  total_point   Int               @default(0)
-  role          roles             @default(user)
-  created_at    DateTime          @default(now())
-  updated_at    DateTime          @updatedAt
-  nik           String?
-  identity_card String?
+  id                 String               @id @unique @default(uuid())
+  email              String               @unique
+  password           String
+  total_point        Int                  @default(0)
+  role               roles                @default(user)
+  created_at         DateTime             @default(now())
+  updated_at         DateTime             @updatedAt
+  nik                String?
+  identity_card      String?
+  is_displayed      Boolean              @default(true)
   // Relations
-  merchants     merchants[]
-  points        points[]
-  stocks        stocks[]
-  followers     followers[]
-  ratings       merchant_rating[]
+  merchants          merchants[]
+  points             points[]
+  stocks             stocks[]
+  followers          followers[]
+  ratings            merchant_rating[]
+  merchant_followers merchant_followers[]
 }
 
 model points {
@@ -70,15 +73,16 @@ model merchants {
   updated_at      DateTime @updatedAt
   latitude        Float?
   longitude       Float?
-  google_map_url   String?
+  google_map_url  String?
   iframe_map_url  String?
 
   // Relations
-  user         users             @relation(fields: [user_id], references: [id])
-  stocks       stocks[]
-  ratings      merchant_rating[]
-  followers    followers[]
-  selledStocks selled_stocks[]
+  user              users                @relation(fields: [user_id], references: [id])
+  stocks            stocks[]
+  ratings           merchant_rating[]
+  followers         followers[]
+  selledStocks      selled_stocks[]
+  merchantFollowers merchant_followers[]
 }
 
 model followers {
@@ -131,6 +135,7 @@ model stocks {
   quantity    Int
   photo_url   String
   price       Int
+  is_displayed       Boolean              @default(true)
 
   created_at  DateTime       @default(now())
   updated_at  DateTime       @updatedAt
@@ -141,20 +146,33 @@ model stocks {
 }
 
 model selled_stocks {
-  id          String @id @default(uuid())
+  id          String    @id @default(uuid())
   stock_id    String
   quantity    Int
   total_price Float
   merchant_id String
   user_id     String
-  payment_id  String  // group identifier for a batch purchase (QR code reference)
-  status      String  @default("pending") // pending | completed
-  created_at  DateTime @default(now())
-  updated_at  DateTime @updatedAt
+  payment_id  String?
+  status      String    @default("completed") // pending | completed
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
   // Relations
   merchant    merchants @relation(fields: [merchant_id], references: [id])
 
   @@index([payment_id])
   @@index([merchant_id])
   @@index([status])
+}
+
+model merchant_followers {
+  id          String   @id @default(uuid())
+  user_id     String
+  merchant_id String
+  createdAt   DateTime @default(now())
+
+  user     users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  merchant merchants @relation(fields: [merchant_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, merchant_id])
+  @@map("merchant_followers")
 }

@@ -8,6 +8,10 @@ import {
   getUserMerchant,
   getDisplayMerchant,
   getMerchantByType,
+  getMerchantFollowStatus,
+  followMerchant,
+  unfollowMerchant,
+  getLikedMerchant,
 } from "./merchant.controller";
 import { verifyToken } from "../../middleware/verifyToken";
 import { addMerchantSchema } from "./merchant.schema";
@@ -22,7 +26,10 @@ router.get("/display", getDisplayMerchant);
 router.get("/user", verifyToken, getUserMerchant);
 router.get("/type/:type", getMerchantByType);
 router.get("/:merchant_id", getMerchantById);
+router.get("/follow-status/:merchant_id", verifyToken, getMerchantFollowStatus);
+router.get("/user/followed-merchant", verifyToken, getLikedMerchant);
 
+router.post("/:id/follow", verifyToken, followMerchant);
 router.post(
   "/register",
   verifyToken,
@@ -34,11 +41,14 @@ router.post(
   validate(addMerchantSchema, "body"),
   addMerchant
 );
+
 router.post(
   "/rating/:merchant_id",
   verifyToken,
   validate(addMerchantRatingSchema, "body"),
   addMerchantRating
 );
+
+router.delete("/:id/unfollow", verifyToken, unfollowMerchant);
 
 export default router;
