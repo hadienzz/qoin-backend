@@ -12,6 +12,7 @@ import {
   followMerchantService,
   unfollowedMerchantService,
   getLikedMerchantService,
+  deleteMerchantService,
 } from "./merchant.service";
 import { AuthRequest } from "../../middleware/verifyToken";
 import z from "zod";
@@ -314,6 +315,28 @@ export const getLikedMerchant = async (
       status: "success",
       message: "Liked merchants fetched successfully",
       data: liked_merchants,
+    });
+  } catch (err) {
+    console.log(err);
+    next(err);
+  }
+};
+
+export const deleteMerchant = async (
+  req: AuthRequest,
+  res: Response<APIResponse>,
+  next: NextFunction
+) => {
+  try {
+    const { id } = req.params;
+    const { user_id } = req.user as { user_id: string };
+    console.log(`Deleting merchant with id: ${id} for user: ${user_id}`);
+
+    await deleteMerchantService(user_id, id);
+
+    return res.status(200).json({
+      status: "success",
+      message: "Merchant deleted successfully",
     });
   } catch (err) {
     console.log(err);

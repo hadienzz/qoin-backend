@@ -5,10 +5,17 @@ import {
   getStocksByMerchantIdService,
   deleteStocksService,
   updateStocksService,
+  deleteManyStocksService,
+  selledStockService,
+  getUserTransactionsService,
 } from "./stocks.service";
 import { AuthRequest } from "../../middleware/verifyToken";
 import z from "zod";
-import { addStocksSchema, updateStocksSchema } from "./stocks.schema";
+import {
+  addStocksSchema,
+  updateStocksSchema,
+  deleteManyStocksSchema,
+} from "./stocks.schema";
 import { uploadToSupabase } from "../../shared/uploadToSupabase";
 
 export const addStocks = async (
@@ -93,7 +100,8 @@ export const updateStocks = async (
     if (body.quantity !== undefined) payload.quantity = body.quantity;
     if (body.price !== undefined) payload.price = body.price;
     if (body.description !== undefined) payload.description = body.description;
-    if (body.is_displayed !== undefined) payload.is_displayed = body.is_displayed;
+    if (body.is_displayed !== undefined)
+      payload.is_displayed = body.is_displayed;
 
     const stocks = await updateStocksService(stock_id, payload);
 
@@ -149,14 +157,96 @@ export const deleteStocks = async (
   }
 };
 
-export const selledStock = (
+export const deleteManyStocks = async (
   req: AuthRequest,
   res: Response<APIResponse>,
   next: NextFunction
 ) => {
   try {
-    const { merchant_id } = req.params;
+    const { stock_ids } = req.body as z.infer<typeof deleteManyStocksSchema>;
+    const result = await deleteManyStocksService(stock_ids);
+
+    return res.status(200).json({
+      message: "Stocks deleted successfully",
+      status: "success",
+      data: result,
+    });
   } catch (err) {
+    next(err);
+  }
+};
+
+type SelledStockItem = {
+  id: string;
+  quantity: number;
+  price: number;
+  merchant_id: string;
+};
+
+export const selledStock = async (
+  req: AuthRequest,
+  res: Response<APIResponse>,
+  next: NextFunction
+) => {
+  try {
+    const { payment_id } = req.params;
+    const { user_id } = req.user as { user_id: string };
+    const { items } = req.body as { items: SelledStockItem[] };
+
+    if (!payment_id) {
+      return res.status(400).json({
+        status: "error",
+        message: "payment_id is required",
+      });
+    }
+
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({
+        status: "error",
+        message: "items cannot be empty",
+      });
+    }
+
+    // logging buat debug
+    // for (const item of items) {
+    //   console.log(
+    //     `payment_id: ${payment_id}, user_id: ${user_id}, stock_id: ${item.id}, quantity: ${item.quantity}, price: ${item.price}, merchant_id: ${item.merchant_id}`
+    //   );
+    // }
+
+    const result = await selledStockService({
+      paymentId: payment_id,
+      userId: user_id,
+      items,
+    });
+
+    return res.status(201).json({
+      status: "success",
+      message: "Successfully created selled stocks",
+      data: result,
+    });
+  } catch (err) {
+    console.log(err);
+    next(err);
+  }
+};
+
+export const getUserTransactions = async (
+  req: AuthRequest,
+  res: Response<APIResponse>,
+  next: NextFunction
+) => {
+  try {
+    const { user_id } = req.user as { user_id: string };
+    const transactions = await getUserTransactionsService(user_id);
+
+    return res.status(200).json({
+      status: "success",
+      message: "User transactions retrieved successfully",
+      data: transactions,
+    });
+  } catch (err) {
+    console.log(err);
     next(err);
   }
 };

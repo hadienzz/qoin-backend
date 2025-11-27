@@ -21,3 +21,7 @@ export const updateStocksSchema = z.object({
 export const deleteStocksSchema = z.object({
   stock_id: z.string().min(1, "Stock id is required"),
 });
+
+export const deleteManyStocksSchema = z.object({
+  stock_ids: z.array(z.string().min(1, "Stock id is required")),
+});

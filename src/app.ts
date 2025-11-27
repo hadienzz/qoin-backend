@@ -17,7 +17,7 @@ app.use(
       "http://localhost:3000",
       "https://qoin-frontend.vercel.app",
       "https://qoin-frontend-main.vercel.app",
-      "https://qoin-in-main.vercel.app"
+      "https://qoin-in-main.vercel.app",
     ],
     credentials: true,
   })
@@ -26,7 +26,6 @@ app.use(
 app.use("/api/auth", authRouter);
 app.use("/api/merchant", merchantRouter);
 app.use("/api/stocks", stocksRouter);
-
 // MIDDLEWARE HANDLING ERROR
 app.use(errorHandler);
 

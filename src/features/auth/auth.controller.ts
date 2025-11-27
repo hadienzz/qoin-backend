@@ -4,6 +4,7 @@ import z from "zod";
 import { signUpSchema } from "./auth.schema";
 import {
   createAccountService,
+  getUserPointsService,
   getUserService,
   loginAccountService,
 } from "./auth.service";
@@ -92,5 +93,24 @@ export const logoutAccount = async (
   } catch (err) {
     next(err);
     console.error(err);
+  }
+};
+
+export const getUserPoints = async (
+  req: AuthRequest,
+  res: Response<APIResponse>,
+  next: NextFunction
+) => {
+  try {
+    const { user_id } = req.user as { user_id: string };
+    const points = await getUserPointsService(user_id);
+    return res.status(200).json({
+      message: "User points retrieved successfully",
+      status: "success",
+      data: points,
+    });
+  } catch (err) {
+    console.log(err);
+    return next(err);
   }
 };

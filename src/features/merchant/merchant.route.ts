@@ -12,6 +12,7 @@ import {
   followMerchant,
   unfollowMerchant,
   getLikedMerchant,
+  deleteMerchant,
 } from "./merchant.controller";
 import { verifyToken } from "../../middleware/verifyToken";
 import { addMerchantSchema } from "./merchant.schema";
@@ -50,5 +51,6 @@ router.post(
 );
 
 router.delete("/:id/unfollow", verifyToken, unfollowMerchant);
+router.delete("/delete/:id", verifyToken, deleteMerchant);
 
 export default router;

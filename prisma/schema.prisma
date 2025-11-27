@@ -31,7 +31,7 @@ model users {
   updated_at         DateTime             @updatedAt
   nik                String?
   identity_card      String?
-  is_displayed      Boolean              @default(true)
+  is_displayed       Boolean              @default(true)
   // Relations
   merchants          merchants[]
   points             points[]
@@ -46,11 +46,11 @@ model points {
   user_id    String
   amount     Int
   expires_in DateTime
+  status     String   @default("active") // active | used | expired
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
-
   // Relations
-  user users @relation(fields: [user_id], references: [id])
+  user       users    @relation(fields: [user_id], references: [id])
 }
 
 model merchants {
@@ -127,21 +127,22 @@ model merchant_rating {
 }
 
 model stocks {
-  id          String  @id @default(uuid())
-  user_id     String
-  merchant_id String
-  name        String
-  description String?
-  quantity    Int
-  photo_url   String
-  price       Int
-  is_displayed       Boolean              @default(true)
+  id           String  @id @default(uuid())
+  user_id      String
+  merchant_id  String
+  name         String
+  description  String?
+  quantity     Int
+  photo_url    String
+  price        Int
+  is_displayed Boolean @default(true)
 
-  created_at  DateTime       @default(now())
-  updated_at  DateTime       @updatedAt
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
   // Relations
   user        users          @relation(fields: [user_id], references: [id])
-  merchant    merchants      @relation(fields: [merchant_id], references: [id])
+  merchant    merchants      @relation(fields: [merchant_id], references: [id], onDelete: Cascade)
   stockRating stock_rating[]
 }
 

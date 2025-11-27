@@ -53,3 +53,14 @@ export const getUserService = async (userId: string) => {
 
   return user;
 };
+
+export const getUserPointsService = async (userId: string) => {
+  const points = await prisma.points.findMany({
+    where: {
+      user_id: userId,
+    },
+  });
+
+
+  return points;
+};

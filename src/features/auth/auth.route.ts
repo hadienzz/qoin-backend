@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   createAccount,
   getUser,
+  getUserPoints,
   loginAccount,
   logoutAccount,
 } from "./auth.controller";
@@ -12,6 +13,7 @@ import { verifyToken } from "../../middleware/verifyToken";
 const router = Router();
 
 router.get("/user", verifyToken, getUser);
+router.get("/user/points", verifyToken, getUserPoints);
 
 router.post("/signup", validate(signUpSchema, "body"), createAccount);
 router.post("/signin", validate(signInSchema, "body"), loginAccount);

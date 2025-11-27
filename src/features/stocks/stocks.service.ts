@@ -63,3 +63,87 @@ export const deleteStocksService = async (stock_id: string) => {
 
   return stocks;
 };
+
+export const deleteManyStocksService = async (stock_ids: string[]) => {
+  const deleted = await prisma.stocks.deleteMany({
+    where: {
+      id: {
+        in: stock_ids,
+      },
+    },
+  });
+
+  return deleted;
+};
+
+export type SelledStockItem = {
+  id: string;
+  quantity: number;
+  price: number;
+  merchant_id: string;
+};
+
+interface SelledStockServiceParams {
+  paymentId: string;
+  userId: string;
+  items: SelledStockItem[];
+}
+
+export const selledStockService = async ({
+  paymentId,
+  userId,
+  items,
+}: SelledStockServiceParams) => {
+  if (!Array.isArray(items) || items.length === 0) {
+    return {
+      count: 0,
+    };
+  }
+  const fixedPoints = 150;
+  const payload = items.map((item) => ({
+    payment_id: paymentId,
+    user_id: userId,
+    stock_id: item.id,
+    quantity: item.quantity,
+    merchant_id: item.merchant_id,
+    total_price: item.quantity * item.price,
+  }));
+
+  const result = await prisma.$transaction(async (tx) => {
+    const created = await tx.selled_stocks.createMany({
+      data: payload,
+    });
+
+    const addPoints = await tx.points.create({
+      data: {
+        user_id: userId,
+        amount: fixedPoints,
+        expires_in: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // Expired 30 hari (opsional)
+      },
+    });
+
+    return created;
+  });
+
+  return result;
+};
+
+export const getUserTransactionsService = async (userId: string) => {
+  const transactions = await prisma.selled_stocks.findMany({
+    where: {
+      user_id: userId,
+    },
+    include: {
+      merchant: {
+        select: {
+          name: true,
+        },
+      },
+    },
+    orderBy: {
+      created_at: "desc",
+    },
+  });
+
+  return transactions;
+};

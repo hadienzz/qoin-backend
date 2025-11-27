@@ -185,3 +185,25 @@ export const getLikedMerchantService = async (authenticatedUserId: string) => {
 
   return followed_merchants;
 };
+
+export const deleteMerchantService = async (
+  authenticatedUserId: string,
+  merchantId: string
+) => {
+  const merchant = await prisma.merchants.findFirst({
+    where: {
+      id: merchantId,
+      user_id: authenticatedUserId,
+    },
+  });
+
+  if (!merchant) {
+    throw new Error("Merchant not found or not owned by user");
+  }
+
+  await prisma.merchants.delete({
+    where: { id: merchantId },
+  });
+
+  return { id: merchantId };
+};

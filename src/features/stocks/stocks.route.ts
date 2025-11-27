@@ -6,10 +6,17 @@ import {
   deleteStocks,
   changeDisplayStocks,
   updateStocks,
+  deleteManyStocks,
+  selledStock,
+  getUserTransactions,
 } from "./stocks.controller";
 import { verifyToken } from "../../middleware/verifyToken";
 import { validate } from "../../middleware/validate";
-import { addStocksSchema, updateStocksSchema } from "./stocks.schema";
+import {
+  addStocksSchema,
+  updateStocksSchema,
+  deleteManyStocksSchema,
+} from "./stocks.schema";
 
 const router = Router();
 const upload = multer({ storage: multer.memoryStorage() });
@@ -34,8 +41,17 @@ router.patch(
 
 router.delete("/:stock_id", verifyToken, deleteStocks);
 
+router.delete(
+  "/",
+  verifyToken,
+  validate(deleteManyStocksSchema, "body"),
+  deleteManyStocks
+);
+
 router.patch("/change-display", verifyToken, changeDisplayStocks);
 
-router.post('/selled-stock/:merchant_id', verifyToken, )
+// INI GANTI NANTI DI E DPOINT TRANSACTION
+router.post("/selled-stock/:payment_id", verifyToken, selledStock);
+router.get("/user/transactions", verifyToken, getUserTransactions);
 
 export default router;
